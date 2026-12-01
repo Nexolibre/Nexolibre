@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EBOX Connect · Nexolibre</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Exo:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#645d56;--text:#f4efe6;--soft:#ccc6be;--or:#ef8f03;--orb:#ffa62e;--line:rgba(244,239,230,.24)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:32px 20px 48px}
+header{width:100%;max-width:1040px;display:flex;justify-content:space-between;align-items:center;gap:16px;padding-bottom:18px;border-bottom:2px solid var(--line)}
+header img{height:40px}
+header span{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);font-weight:700;text-align:right}
+main{width:100%;max-width:1040px}
+.kick{margin:40px 0 10px;color:var(--orb);font-size:13px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+.kick:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--or);margin-right:10px}
+h1{font-family:'Exo',sans-serif;font-weight:800;font-size:clamp(38px,7vw,72px);line-height:1;letter-spacing:-.02em;margin:0 0 16px}
+h1 b{color:var(--orb);font-weight:800}
+p{color:var(--soft);font-size:18px;line-height:1.5;max-width:720px;margin:0 0 28px}
+.frame{background:#4a453f;border:1px solid var(--line);border-radius:22px;padding:14px}
+video{width:100%;border-radius:14px;display:block;background:#000}
+footer{margin-top:36px;color:var(--soft);font-size:13px}
+</style>
+</head>
+<body>
+<header><img src="logo-w.png" alt="Nexolibre"><span>Propuesta · Ministerio de Salud de Chile</span></header>
+<main>
+<div class="kick">Video demostrativo</div>
+<h1>EBOX <b>Connect</b></h1>
+<p>Visibilidad en tiempo real del estado, la producción y los protocolos de los equipos de imagenología de toda la red.</p>
+<div class="frame"><video controls preload="metadata" src="video.mp4"></video></div>
+<footer>Nexolibre es miembro de Grupo Nexo</footer>
+</main>
+</body>
+</html>
