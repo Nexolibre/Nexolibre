@@ -120,6 +120,7 @@
   .split-card.b{background:radial-gradient(120% 120% at 100% 0%,rgba(255,170,60,.16),transparent 60%),var(--surface)}
   .split-card h3{margin-bottom:14px;font-size:30px}
   .split-card p{color:var(--muted);margin-bottom:26px;max-width:42ch}
+  .split-card .btn+.btn{margin-top:12px;margin-left:0}
 
   /* ---------- products ---------- */
   .products{padding:72px 0}
