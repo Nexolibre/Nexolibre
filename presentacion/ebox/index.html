@@ -1,41 +1,532 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>EBOX Connect · Nexolibre</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Exo:wght@700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Exo:ital,wght@0,500;0,700;0,800;0,900;1,900&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#645d56;--text:#f4efe6;--soft:#ccc6be;--or:#ef8f03;--orb:#ffa62e;--line:rgba(244,239,230,.24)}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:32px 20px 48px}
-header{width:100%;max-width:1040px;display:flex;justify-content:space-between;align-items:center;gap:16px;padding-bottom:18px;border-bottom:2px solid var(--line)}
-header img{height:40px}
-header span{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);font-weight:700;text-align:right}
-main{width:100%;max-width:1040px}
-.kick{margin:40px 0 10px;color:var(--orb);font-size:13px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
-.kick:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--or);margin-right:10px}
-h1{font-family:'Exo',sans-serif;font-weight:800;font-size:clamp(38px,7vw,72px);line-height:1;letter-spacing:-.02em;margin:0 0 16px}
-h1 b{color:var(--orb);font-weight:800}
-p{color:var(--soft);font-size:18px;line-height:1.5;max-width:720px;margin:0 0 28px}
-.frame{background:#4a453f;border:1px solid var(--line);border-radius:22px;padding:14px}
-video{width:100%;border-radius:14px;display:block;background:#000}
-a.btn{display:inline-block;margin:0 0 36px;padding:14px 26px;border-radius:30px;background:var(--or);color:#fff;font-weight:700;text-decoration:none;font-size:16px}
-a.btn:hover{background:#d97e00}
-footer{margin-top:36px;color:var(--soft);font-size:13px}
+/* ===========================================================
+   EBOX CONNECT — deck full-dark (gama taupe del deck institucional)
+   Fondo #645d56 · paneles #585149 · texto #f4efe6 · naranja #ef8f03/#ffa62e
+   =========================================================== */
+:root{
+    --bg:#645d56; --bg-d:#5a534c; --panel:#585149; --panel-2:#514b43;
+    --frame:#49443e; --frame-bar:#524b43;
+    --text:#f4efe6; --soft:rgba(244,239,230,.72); --soft-2:rgba(244,239,230,.5);
+    --line:rgba(244,239,230,.24); --line-2:rgba(244,239,230,.14);
+    --orange:#ef8f03; --orange-br:#ffa62e; --orange-soft:rgba(239,143,3,.14); --crit:#ff8a5c;
+    --display:'Exo',sans-serif; --body:'Helvetica Neue',Helvetica,Arial,sans-serif;
+    --stage-bg:#000; --ease:cubic-bezier(.22,1,.36,1); --ease-expo:cubic-bezier(.16,1,.3,1);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#000;}
+.deck-viewport{position:fixed;inset:0;overflow:hidden;background:#000;}
+.deck-stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;transform-origin:0 0;background:var(--bg);}
+.slide{position:absolute;inset:0;width:1920px;height:1080px;overflow:hidden;display:block;visibility:hidden;opacity:0;pointer-events:none;
+    background:var(--bg);color:var(--text);font-family:var(--body);}
+.slide.alt{background:var(--bg-d);}
+.slide.active,.slide.visible{visibility:visible;opacity:1;pointer-events:auto;z-index:1;}
+img,svg{max-width:100%;max-height:100%;}
+@media print{
+    html,body{width:1920px;height:auto;overflow:visible;background:#000;}
+    .deck-viewport{position:static;overflow:visible;}.deck-stage{position:static;width:auto;height:auto;transform:none!important;}
+    .slide{position:relative;display:block!important;visibility:visible!important;opacity:1!important;width:1920px;height:1080px;break-after:page;}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.2s!important;}}
+
+/* atmósfera */
+.slide::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+    background:
+        radial-gradient(rgba(255,255,255,.045) 1px,transparent 1.3px),
+        radial-gradient(ellipse 70% 55% at 84% -6%, rgba(239,143,3,.13), transparent 60%),
+        radial-gradient(ellipse 60% 50% at 4% 106%, rgba(239,143,3,.06), transparent 60%);
+    background-size:34px 34px,auto,auto;}
+.slide>*{position:relative;z-index:1;}
+
+/* chrome */
+.meta{position:absolute;top:74px;left:120px;right:120px;display:flex;justify-content:space-between;align-items:center;
+    font-family:var(--body);font-size:18px;letter-spacing:.16em;text-transform:uppercase;color:var(--soft);z-index:3;}
+.meta .lbl{display:flex;align-items:center;gap:16px;}
+.meta .mk{width:40px;height:auto;}
+.wm{position:absolute;top:-120px;right:44px;font-family:var(--display);font-weight:900;font-size:560px;line-height:1;
+    color:rgba(255,255,255,.05);z-index:0;letter-spacing:-.04em;}
+.ruler{position:absolute;left:120px;right:120px;bottom:64px;height:1px;background:var(--line);z-index:2;}
+.ruler::before,.ruler::after{content:"";position:absolute;top:-5px;width:1px;height:11px;background:inherit;}
+.ruler::before{left:0}.ruler::after{right:0}
+.kick{font-family:var(--body);font-weight:700;font-size:21px;letter-spacing:.2em;text-transform:uppercase;color:var(--orange-br);display:block;margin-bottom:24px;}
+h1,h2,h3{font-family:var(--display);font-weight:900;line-height:1.12;letter-spacing:-.02em;color:var(--text);}
+.hl{color:var(--orange-br);} em{font-style:italic;}
+.stage-pad{position:absolute;inset:0;padding:120px;display:flex;flex-direction:column;justify-content:flex-end;}
+
+/* reveal */
+.reveal{opacity:0;transform:translateY(40px);transition:opacity .8s var(--ease-expo),transform .8s var(--ease-expo);}
+.slide.visible .reveal{opacity:1;transform:translateY(0);}
+.reveal-l{opacity:0;transform:translateX(-46px);transition:opacity .8s var(--ease-expo),transform .8s var(--ease-expo);}
+.slide.visible .reveal-l{opacity:1;transform:translateX(0);}
+.slide.visible .d1{transition-delay:.10s}.slide.visible .d2{transition-delay:.22s}.slide.visible .d3{transition-delay:.34s}
+.slide.visible .d4{transition-delay:.46s}.slide.visible .d5{transition-delay:.58s}.slide.visible .d6{transition-delay:.70s}.slide.visible .d7{transition-delay:.82s}
+
+/* cover */
+.cover .logo{position:absolute;top:70px;left:120px;z-index:3;}
+.cover .logo img{width:330px;filter:brightness(0) invert(1);opacity:.92;}
+.cover .badge-mk{position:absolute;top:74px;right:120px;font-family:var(--body);font-weight:700;font-size:18px;letter-spacing:.16em;text-transform:uppercase;color:var(--soft);z-index:3;}
+.cover h1{font-size:112px;margin-bottom:30px;max-width:1550px;}
+.cover .sub{font-size:29px;color:var(--soft);max-width:1150px;line-height:1.5;font-weight:500;}
+.cover .chips{display:flex;gap:12px;margin-top:40px;flex-wrap:wrap;}
+
+/* chips / pills */
+.chips{display:flex;flex-wrap:wrap;gap:12px;}
+.chip{font-family:var(--body);font-weight:600;font-size:18px;color:var(--text);border:1px solid var(--line);
+    border-radius:999px;padding:10px 18px;background:rgba(255,255,255,.04);}
+.chip::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--orange);margin-right:10px;vertical-align:middle;box-shadow:0 0 10px var(--orange-soft);}
+
+/* statement */
+.stmt h2{font-size:100px;max-width:1560px;}
+.stmt .kick{margin-bottom:30px;}
+.probgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:26px 60px;margin-top:52px;}
+.prob{display:flex;gap:24px;}
+.prob .n{font-family:var(--display);font-weight:900;font-size:44px;color:var(--orange);opacity:.6;width:70px;flex:none;line-height:1;}
+.prob h3{font-size:29px;} .prob p{font-size:21px;color:var(--soft);line-height:1.45;margin-top:6px;max-width:560px;}
+
+/* head + secbody */
+.head{max-width:1500px;} .head h2{font-size:64px;} .head .lead{font-size:26px;color:var(--soft);margin-top:20px;line-height:1.5;max-width:1200px;font-weight:500;}
+.body{position:absolute;left:120px;right:120px;top:230px;bottom:80px;}
+
+/* split copy + visual */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:70px;height:100%;align-items:center;}
+.split.wide{grid-template-columns:1.05fr .95fr;} .split.wideL{grid-template-columns:.95fr 1.05fr;}
+.split .copy h2{font-size:58px;margin:16px 0 22px;}
+.split .desc{font-size:23px;line-height:1.55;color:var(--soft);max-width:620px;} .split .desc b{color:var(--text);font-weight:700;}
+.flist{list-style:none;margin-top:22px;display:flex;flex-direction:column;gap:14px;}
+.flist li{display:flex;gap:15px;font-size:21px;line-height:1.4;color:var(--text);}
+.flist li::before{content:"";flex:none;width:22px;height:22px;margin-top:2px;border-radius:6px;background:radial-gradient(circle at 30% 30%,var(--orange-br),var(--orange));box-shadow:0 0 12px var(--orange-soft);}
+.flist li b{color:var(--orange-br);font-weight:800;}
+.stat{margin-top:34px;display:flex;align-items:baseline;gap:18px;}
+.stat b{font-family:var(--display);font-weight:900;font-size:104px;line-height:.85;color:var(--orange-br);letter-spacing:-.03em;}
+.stat>span{font-family:var(--body);font-size:20px;color:var(--soft);max-width:260px;line-height:1.4;font-weight:500;}
+
+/* instrument (captura) */
+.instrument{width:100%;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--frame);
+    box-shadow:0 50px 100px -40px #000,0 0 0 1px rgba(239,143,3,.10);}
+.instrument .top{height:44px;display:flex;align-items:center;gap:13px;padding:0 20px;border-bottom:1px solid var(--line);
+    font-family:var(--body);font-size:15px;font-weight:600;letter-spacing:.05em;color:var(--soft);background:var(--frame-bar);}
+.instrument .top i{width:9px;height:9px;border-radius:50%;background:var(--orange);}
+.instrument img,.instrument video{display:block;width:100%;}
+.zhint{position:absolute;top:56px;right:14px;z-index:4;font-family:var(--body);font-weight:600;font-size:13px;color:#fff;background:rgba(20,16,10,.6);padding:6px 11px;border-radius:8px;}
+.zhint.live{background:rgba(239,143,3,.85);color:#20180d;display:flex;align-items:center;gap:6px;}
+.zhint.live i{width:6px;height:6px;border-radius:50%;background:#20180d;animation:pulse-dot 1.4s infinite;}
+@keyframes pulse-dot{0%,100%{opacity:1}50%{opacity:.35}}
+img.zoomable{cursor:zoom-in;}
+
+/* audience grid */
+.audgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:54px;}
+.aud{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--orange);border-radius:16px;padding:34px 28px;}
+.aud h3{font-size:25px;margin:16px 0 12px;line-height:1.05;}
+.aud .role{font-family:var(--body);font-weight:700;font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:var(--orange-br);}
+.aud p{font-size:18.5px;color:var(--soft);line-height:1.42;}
+
+/* gauges */
+.gauges{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+.gauge{border:1px solid var(--line);border-radius:14px;padding:24px 24px 22px;background:var(--panel);position:relative;overflow:hidden;}
+.gauge .lab{font-family:var(--body);font-size:14px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);}
+.gauge .val{font-family:var(--display);font-weight:900;font-size:50px;line-height:1;margin-top:10px;letter-spacing:-.02em;color:var(--text);}
+.gauge .val u{font-style:normal;font-size:22px;color:var(--soft);font-family:var(--body);font-weight:500;margin-left:5px;}
+.gauge .bar{height:6px;border-radius:3px;background:var(--line-2);margin-top:14px;overflow:hidden;}
+.gauge .bar i{display:block;height:100%;border-radius:3px;background:var(--soft);}
+.gauge.crit .val{color:var(--crit);} .gauge.crit .bar i{background:var(--crit);}
+.gauge .st{position:absolute;top:22px;right:22px;font-family:var(--body);font-size:12px;font-weight:600;letter-spacing:.08em;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--soft);}
+.gauge.crit .st{color:var(--crit);border-color:rgba(255,138,92,.5);background:rgba(255,138,92,.12);}
+
+/* metrio / offers */
+.metrio{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+.metrio .m{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:28px 26px;}
+.metrio .m b{font-family:var(--display);font-weight:900;font-size:56px;color:var(--orange-br);line-height:1;letter-spacing:-.02em;}
+.metrio .m>span{font-size:18px;color:var(--soft);margin-top:10px;display:block;line-height:1.35;font-weight:500;}
+.offers{display:grid;grid-template-columns:1fr 1fr;gap:24px;}
+.offer{border:1px solid var(--line);border-left:5px solid var(--orange);border-radius:14px;background:var(--panel);padding:36px 36px;}
+.offer .tg{font-family:var(--body);font-weight:700;font-size:15px;letter-spacing:.1em;text-transform:uppercase;color:var(--orange-br);}
+.offer h3{font-size:32px;margin:12px 0 14px;} .offer p{font-size:20px;line-height:1.5;color:var(--soft);} .offer p b{color:var(--text);font-weight:700;}
+
+/* comply lines */
+.lines{display:flex;flex-direction:column;margin-top:26px;}
+.lines .ln{display:flex;gap:26px;align-items:baseline;padding:22px 0;border-top:1px solid var(--line);}
+.lines .ln:last-child{border-bottom:1px solid var(--line);}
+.lines .ln .ck{font-family:var(--display);font-weight:900;font-size:22px;color:var(--orange-br);}
+.lines .ln .tx{font-family:var(--display);font-weight:800;font-size:34px;}
+.lines .ln .tx small{display:block;font-family:var(--body);font-weight:400;font-size:20px;color:var(--soft);margin-top:6px;}
+
+/* steps (implementación) */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:50px;}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:30px 26px;}
+.step .n{font-family:var(--display);font-weight:900;font-size:40px;color:var(--orange);}
+.step h3{font-size:23px;margin:12px 0 8px;} .step p{font-size:18px;color:var(--soft);line-height:1.4;}
+
+/* results */
+.results{position:absolute;inset:0;padding:120px;display:flex;flex-direction:column;justify-content:center;}
+.results h2{font-size:64px;max-width:1300px;margin-bottom:64px;}
+.resgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:34px;}
+.resgrid .r b{font-family:var(--display);font-weight:900;font-size:120px;line-height:.82;letter-spacing:-.03em;display:block;
+    background:linear-gradient(160deg,var(--orange-br),var(--orange));-webkit-background-clip:text;background-clip:text;color:transparent;}
+.resgrid .r>span{font-family:var(--body);font-size:20px;color:var(--soft);display:block;margin-top:16px;line-height:1.4;font-weight:500;}
+
+/* close */
+.close .stage-pad{justify-content:center;}
+.close .logo img{width:300px;filter:brightness(0) invert(1);opacity:.92;margin-bottom:40px;}
+.close h2{font-size:104px;} .close .lead{font-size:27px;color:var(--soft);max-width:1050px;line-height:1.5;margin-top:28px;font-weight:500;}
+.close .cta{margin-top:46px;align-self:flex-start;display:inline-flex;align-items:center;gap:12px;background:var(--orange);color:#20180d;font-family:var(--display);font-weight:800;font-size:25px;padding:19px 36px;border-radius:13px;}
+.close .foot{position:absolute;left:120px;right:120px;bottom:100px;display:flex;justify-content:space-between;align-items:flex-end;}
+.close .contact{display:flex;gap:44px;font-family:var(--body);font-size:20px;color:var(--soft);font-weight:500;}
+.close .contact b{color:var(--text);font-weight:700;}
+.close .gn{display:flex;align-items:center;gap:16px;}
+.close .gn img{height:42px;filter:brightness(0) invert(1);opacity:.9;} .close .gn span{font-size:18px;color:var(--soft);}
+
+/* chrome */
+.progress{position:fixed;top:0;left:0;height:4px;background:var(--orange);width:0;z-index:1200;transition:width .5s var(--ease);}
+.lightbox{position:fixed;inset:0;z-index:9000;background:rgba(14,11,7,.94);display:none;align-items:center;justify-content:center;padding:44px;cursor:zoom-out;}
+.lightbox.open{display:flex;} .lightbox img{max-width:95%;max-height:95%;border-radius:12px;box-shadow:0 50px 130px rgba(0,0,0,.8);}
+.lb-x{position:fixed;top:22px;right:30px;width:50px;height:50px;border-radius:12px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;font-size:26px;cursor:pointer;z-index:9001;}
+
+/* ebox */
+.instrument video[controls]{background:#000;}
+.stack{display:flex;flex-direction:column;gap:18px;}
+.vslide .instrument{max-width:1400px;margin:0 auto;}
+.vslide h2{font-size:64px;}
+.cap{font-family:var(--body);font-size:18px;color:var(--soft);margin-top:14px;text-align:center;}
+.offers .offer ul{list-style:none;margin-top:16px;display:flex;flex-direction:column;gap:10px;}
+.offers .offer li{font-size:20px;color:var(--text);display:flex;gap:12px;line-height:1.4;}
+.offers .offer li::before{content:"";flex:none;width:9px;height:9px;margin-top:10px;border-radius:50%;background:var(--orange);}
+.badge-rm{display:inline-block;margin-top:18px;font-family:var(--body);font-weight:700;font-size:16px;letter-spacing:.12em;text-transform:uppercase;color:#20180d;background:var(--orange-br);padding:8px 16px;border-radius:999px;}
 </style>
 </head>
 <body>
-<header><img src="logo-w.png" alt="Nexolibre"><span>Propuesta · Ministerio de Salud de Chile</span></header>
-<main>
-<div class="kick">Propuesta de evaluación</div>
-<h1>EBOX <b>Connect</b></h1>
-<p>Visibilidad en tiempo real del estado, la producción y los protocolos de los equipos de imagenología de toda la red.</p>
-<a class="btn" href="presentacion.pdf">Ver la presentación (PDF)</a>
-<div class="kick" style="margin-top:8px">Video demostrativo</div>
-<div class="frame"><video controls preload="metadata" src="video.mp4"></video></div>
-<footer>Nexolibre es miembro de Grupo Nexo</footer>
-</main>
+<div class="progress" id="progress"></div>
+<div class="deck-viewport"><main class="deck-stage" id="deckStage">
+
+<!-- 1 · COVER -->
+<section class="slide cover active">
+    <div class="logo reveal d1"><img src="assets/nexolibre-logo.svg" alt="Nexolibre"></div>
+    <div class="badge-mk reveal d1">Dossier de producto</div>
+    <div class="wm">01</div>
+    <div class="stage-pad">
+        <div class="kick reveal d2">Monitoreo de producción y auditoría del parque de imagenología</div>
+        <h1 class="reveal d3">EBOX <span class="hl">Connect</span></h1>
+        <p class="sub reveal d4">Visibilidad en tiempo real del estado, la producción y los protocolos de todos los equipos de imagenología — <b style="color:var(--text)">de cualquier fabricante, en una sola vista</b>.</p>
+        <div class="chips reveal d5"><span class="chip">Multimarca</span><span class="chip">Sin datos de pacientes</span><span class="chip">DICOM · PACS / RIS</span><span class="chip">En tiempo real</span></div>
+    </div>
+    <div class="ruler reveal d6"></div>
+</section>
+
+<!-- 2 · PROBLEMA -->
+<section class="slide alt stmt">
+    <div class="meta reveal d1"><span class="lbl"><img class="mk" src="assets/nexolibre-mark.svg" alt="">El problema</span><span>02 / 15</span></div>
+    <div class="wm">02</div>
+    <div class="stage-pad" style="justify-content:center;">
+        <div class="kick reveal d2">Por qué importa</div>
+        <h2 class="reveal d3" style="font-size:84px;">El activo más caro del servicio,<br>operando <em>a ciegas.</em></h2>
+        <div class="probgrid reveal d4">
+            <div class="prob"><div class="n">01</div><div><h3>Fallas sin aviso</h3><p>Una degradación silenciosa o una parada inesperada se detectan cuando el equipo ya dejó de&nbsp;producir.</p></div></div>
+            <div class="prob"><div class="n">02</div><div><h3>Capacidad que no se mide</h3><p>No se sabe cuántos estudios por hora rinde cada equipo, por turno y por&nbsp;sede.</p></div></div>
+            <div class="prob"><div class="n">03</div><div><h3>Decisiones sin datos</h3><p>Producción, finanzas y mantenimiento se gestionan por intuición, no por&nbsp;métricas.</p></div></div>
+            <div class="prob"><div class="n">04</div><div><h3>Cada área, su isla</h3><p>Ingeniería, radiología y administración no comparten una misma fuente de&nbsp;verdad.</p></div></div>
+        </div>
+    </div>
+</section>
+
+<!-- 3 · SOLUCIÓN -->
+<section class="slide">
+    <div class="meta reveal d1"><span class="lbl"><img class="mk" src="assets/nexolibre-mark.svg" alt="">La solución</span><span>03 / 15</span></div>
+    <div class="body">
+        <div class="split wide">
+            <div class="copy">
+                <div class="kick reveal-l d2">Qué es</div>
+                <h2 class="reveal-l d3">Una sola vista de todo<br>el <span class="hl">parque.</span></h2>
+                <p class="desc reveal-l d4">EBOX Connect se conecta al <b>PACS por DICOM</b>, funciona con equipos de <b>cualquier fabricante</b> y no toca el flujo clínico ni instala nada en los computadores del&nbsp;hospital.</p>
+                <div class="metrio reveal-l d5" style="margin-top:30px;grid-template-columns:repeat(2,1fr);max-width:620px;">
+                    <div class="m"><b>145</b><span>equipos conectados hoy</span></div>
+                    <div class="m"><b>200 mil</b><span>estudios procesados</span></div>
+                </div>
+            </div>
+            <div class="reveal d4">
+                <div class="instrument" style="position:relative;">
+                    <div class="top"><i></i> PANEL DE RADIOLOGÍA · IMAGEN ILUSTRATIVA · DATOS DE DEMOSTRACIÓN</div>
+                    <span class="zhint">⤢ ampliar</span>
+                    <img class="zoomable" src="assets/panel.jpg" alt="Panel de radiología">
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 4 · CUATRO PREGUNTAS -->
+<section class="slide alt">
+    <div class="meta reveal d1"><span class="lbl"><img class="mk" src="assets/nexolibre-mark.svg" alt="">Qué responde</span><span>04 / 15</span></div>
+    <div class="wm">04</div>
+    <div class="stage-pad" style="justify-content:center;">
+        <div class="kick reveal d2">Cuatro preguntas</div>
+        <h2 class="reveal d3" style="font-size:66px;">Lo que hoy <span class="hl">no tiene respuesta.</span></h2>
+        <div class="audgrid">
+            <div class="aud reveal d3"><div class="role">01 · Producción</div><h3>¿Cuánto rinde cada equipo?</h3><p>Estudios por equipo, turno y sede. Dónde hay capacidad&nbsp;ociosa.</p></div>
+            <div class="aud reveal d4"><div class="role">02 · Protocolos</div><h3>¿Cuánto varía cada protocolo?</h3><p>Duración y parámetros, con comparación entre centros y&nbsp;tecnólogos.</p></div>
+            <div class="aud reveal d5"><div class="role">03 · Estado técnico</div><h3>¿Está sano el equipo?</h3><p>Registros del sistema, energía y, en resonancia, criogenia.</p></div>
+            <div class="aud reveal d6"><div class="role">04 · Soporte remoto</div><h3>¿Quién accedió y cuándo?</h3><p>Trazabilidad completa de cada sesión en equipos de RM y&nbsp;TC.</p></div>
+        </div>
+    </div>
+</section>
+
+<!-- 5 · Producción -->
+<section class="slide">
+    <div class="meta reveal d1"><span class="lbl"><img class="mk" src="assets/nexolibre-mark.svg" alt="">Producción</span><span>05 / 15</span></div>
+    <div class="body">
+        <div class="split wide">
+            <div class="copy">
+                <div class="kick reveal-l d2">Producción de un vistazo</div>
+                <h2 class="reveal-l d3">Estudios, tiempos<br>y <span class="hl">modalidades.</span></h2>
+                <p class="desc reveal-l d4">Una pantalla con lo esencial: cuánto se produjo, en cuánto tiempo y con qué mezcla de <b>modalidades</b>. Los estudios atípicos se señalan&nbsp;solos.</p>
+                <ul class="flist"><li class="reveal-l d5">Total de estudios, promedio diario y <b>estudios por hora</b></li><li class="reveal-l d6">Horas laborales, duración mediana y distribución por modalidad</li></ul>
+            </div><div class="reveal d3">
+                <div class="instrument" style="position:relative;">
+                    <div class="top"><i></i> PANEL DE RADIOLOGÍA · IMAGEN ILUSTRATIVA · DATOS DE DEMOSTRACIÓN</div>
+                    <span class="zhint">⤢ ampliar</span>
+                    <img class="zoomable" src="assets/panel.jpg" alt="Producción">
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 6 · Equipos -->
+<section class="slide alt">
+    <div class="meta reveal d1"><span class="lbl"><img class="mk" src="assets/nexolibre-mark.svg" alt="">Equipos</span><span>06 / 15</span></div>
+    <div class="body">
+        <div class="split wideL">
+            <div class="reveal d3">
+                <div class="instrument" style="position:relative;">
+                    <div class="top"><i></i> REGISTRO DE EQUIPOS · IMAGEN ILUSTRATIVA · DATOS DE DEMOSTRACIÓN</div>
+                    <span class="zhint">⤢ ampliar</span>
+                    <img class="zoomable" src="assets/equipos.jpg" alt="Equipos">
+                </div>
+            </div><div class="copy">
+                <div class="kick reveal-l d2">Cada equipo</div>
+                <h2 class="reveal-l d3">Utilización<br>y <span class="hl">ritmo.</span></h2>
+                <p class="desc reveal-l d4">Registro de todos los equipos detectados, con su fabricante, sus estudios, su <b>utilización</b> y el tiempo de cambio entre&nbsp;pacientes.</p>
+                <ul class="flist"><li class="reveal-l d5">Último estudio de cada equipo: <b>detecta equipos detenidos</b></li><li class="reveal-l d6">Protocolo más frecuente y el más rápido por equipo</li></ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 7 · Línea de tiempo -->
+<section class="slide">
+    <div class="meta reveal d1"><span class="lbl"><img class="mk" src="assets/nexolibre-mark.svg" alt="">Línea de tiempo</span><span>07 / 15</span></div>
+    <div class="body">
+        <div class="split wide">
+            <div class="copy">
+                <div class="kick reveal-l d2">Cada estudio, en su lugar</div>
+                <h2 class="reveal-l d3">El día,<br><span class="hl">minuto a minuto.</span></h2>
+                <p class="desc reveal-l d4">Bloques de estudios por equipo a lo largo del día, con los <b>tiempos muertos</b> entre pacientes a la vista y la eficiencia de cada&nbsp;protocolo.</p>
+                <ul class="flist"><li class="reveal-l d5">Duración y <b>eficiencia del protocolo</b> de cada estudio</li><li class="reveal-l d6">Secuencias y parámetros de adquisición</li></ul>
+            </div><div class="reveal d3">
+                <div class="instrument" style="position:relative;">
+                    <div class="top"><i></i> LÍNEA DE TIEMPO · IMAGEN ILUSTRATIVA · DATOS DE DEMOSTRACIÓN</div>
+                    <span class="zhint">⤢ ampliar</span>
+                    <img class="zoomable" src="assets/linea.jpg" alt="Línea de tiempo">
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 8 · Ocupación -->
+<section class="slide alt">
+    <div class="meta reveal d1"><span class="lbl"><img class="mk" src="assets/nexolibre-mark.svg" alt="">Ocupación</span><span>08 / 15</span></div>
+    <div class="body">
+        <div class="split wideL">
+            <div class="reveal d3">
+                <div class="instrument" style="position:relative;">
+                    <div class="top"><i></i> ANÁLISIS DE OCUPACIÓN · IMAGEN ILUSTRATIVA · DATOS DE DEMOSTRACIÓN</div>
+                    <span class="zhint">⤢ ampliar</span>
+                    <img class="zoomable" src="assets/deep.jpg" alt="Ocupación">
+                </div>
+            </div><div class="copy">
+                <div class="kick reveal-l d2">Dónde se pierde capacidad</div>
+                <h2 class="reveal-l d3">El mapa de<br><span class="hl">ocupación.</span></h2>
+                <p class="desc reveal-l d4">La capacidad perdida se expresa en <b>estudios por día</b>, no en porcentajes abstractos: tasa de ocupación frente a la meta y horas de sala&nbsp;inactiva.</p>
+                <ul class="flist"><li class="reveal-l d5">Tiempo promedio de cambio entre estudios</li><li class="reveal-l d6">Mapa de calor semanal por hora y día</li></ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 9 · Turnos -->
+<section class="slide">
+    <div class="meta reveal d1"><span class="lbl"><img class="mk" src="assets/nexolibre-mark.svg" alt="">Turnos</span><span>09 / 15</span></div>
+    <div class="body">
+        <div class="split wide">
+            <div class="copy">
+                <div class="kick reveal-l d2">Turnos y productividad</div>
+                <h2 class="reveal-l d3">Cuándo se produce<br><span class="hl">de verdad.</span></h2>
+                <p class="desc reveal-l d4">Volumen y duración promedio por turno, <b>hora pico</b> y estudios realizados fuera de turno, con el mapa de calor hora por&nbsp;día.</p>
+                <ul class="flist"><li class="reveal-l d5">Turno más activo y comparación entre turnos</li><li class="reveal-l d6">Base para redistribuir turnos y personal</li></ul>
+            </div><div class="reveal d3">
+                <div class="instrument" style="position:relative;">
+                    <div class="top"><i></i> TURNOS Y PRODUCTIVIDAD · IMAGEN ILUSTRATIVA · DATOS DE DEMOSTRACIÓN</div>
+                    <span class="zhint">⤢ ampliar</span>
+                    <img class="zoomable" src="assets/turnos.jpg" alt="Turnos">
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 10 · Comparación -->
+<section class="slide alt">
+    <div class="meta reveal d1"><span class="lbl"><img class="mk" src="assets/nexolibre-mark.svg" alt="">Comparación</span><span>10 / 15</span></div>
+    <div class="body">
+        <div class="split wideL">
+            <div class="reveal d3">
+                <div class="instrument" style="position:relative;">
+                    <div class="top"><i></i> ANÁLISIS COMPARATIVO · IMAGEN ILUSTRATIVA · DATOS DE DEMOSTRACIÓN</div>
+                    <span class="zhint">⤢ ampliar</span>
+                    <img class="zoomable" src="assets/analisis.jpg" alt="Comparación">
+                </div>
+            </div><div class="copy">
+                <div class="kick reveal-l d2">Antes y después</div>
+                <h2 class="reveal-l d3">Medir cada<br><span class="hl">mejora.</span></h2>
+                <p class="desc reveal-l d4">Se comparan dos períodos lado a lado: estudios, tiempos medios y estudios por hora activa. Es la base para <b>medir el efecto</b> de cada&nbsp;cambio.</p>
+                <ul class="flist"><li class="reveal-l d5">Tendencia de volumen diario, período contra período</li><li class="reveal-l d6">Tiempo de estudio por protocolo</li></ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 11 · ESTADO TÉCNICO Y ACCESO REMOTO -->
+<section class="slide">
+    <div class="meta reveal d1"><span class="lbl"><img class="mk" src="assets/nexolibre-mark.svg" alt="">Estado técnico y acceso remoto</span><span>11 / 15</span></div>
+    <div class="wm">11</div>
+    <div class="stage-pad" style="justify-content:center;">
+        <div class="kick reveal d2">Anticipar y actuar a distancia</div>
+        <h2 class="reveal d3" style="font-size:70px;">Antes de que la falla<br><span class="hl">detenga el equipo.</span></h2>
+        <div class="offers reveal d4" style="margin-top:52px;">
+            <div class="offer"><div class="tg">Monitoreo técnico · cualquier equipo</div><h3>Aviso temprano</h3>
+                <ul><li>Registros del sistema y energía, de forma continua</li><li>Criogenia en resonancia: helio, presión y temperatura</li><li>Metas diarias y reglas de alerta configurables</li></ul></div>
+            <div class="offer"><div class="tg">Acceso remoto · solo RM y TC</div><h3>Soporte desde cualquier lugar</h3>
+                <ul><li><b>Aplicación:</b> optimiza protocolos y capacita</li><li><b>Servicio:</b> diagnostica registros y errores</li><li><b>Operación:</b> apoya al tecnólogo local</li></ul>
+                <span class="badge-rm">Exclusivo para resonancia y tomografía</span></div>
+        </div>
+    </div>
+</section>
+
+<!-- 12 · SEGURIDAD -->
+<section class="slide alt">
+    <div class="meta reveal d1"><span class="lbl"><img class="mk" src="assets/nexolibre-mark.svg" alt="">Seguridad y cumplimiento</span><span>12 / 15</span></div>
+    <div class="wm">12</div>
+    <div class="stage-pad" style="justify-content:center;">
+        <div class="kick reveal d2">Seguro por diseño</div>
+        <h2 class="reveal d3" style="font-size:70px;">Sin datos de pacientes y<br><span class="hl">sin puertos abiertos.</span></h2>
+        <div class="lines reveal d4">
+            <div class="ln"><span class="ck">01</span><span class="tx">Solo datos técnicos y operacionales<small>Sin datos personales ni de salud de pacientes.</small></span></div>
+            <div class="ln"><span class="ck">02</span><span class="tx">Conexión solo saliente<small>No se abren puertos entrantes en el hospital. Red segmentada, sin acceso lateral.</small></span></div>
+            <div class="ln"><span class="ck">03</span><span class="tx">Cifrado de extremo a extremo<small>Túnel cifrado por dispositivo, con identidad por dispositivo y usuario.</small></span></div>
+            <div class="ln"><span class="ck">04</span><span class="tx">100 % auditado<small>Cada acceso remoto queda registrado: quién, cuándo y en qué equipo.</small></span></div>
+        </div>
+        <div class="chips reveal d5" style="margin-top:34px;"><span class="chip">DICOM</span><span class="chip">HL7 v2</span><span class="chip">Alineado a HIPAA e ISO 27001</span></div>
+    </div>
+</section>
+
+<!-- 13 · IMPLEMENTACIÓN -->
+<section class="slide stmt">
+    <div class="meta reveal d1"><span class="lbl"><img class="mk" src="assets/nexolibre-mark.svg" alt="">Implementación</span><span>13 / 15</span></div>
+    <div class="wm">13</div>
+    <div class="stage-pad" style="justify-content:center;">
+        <div class="kick reveal d2">Sin tocar el flujo clínico</div>
+        <h2 class="reveal d3" style="font-size:70px;">En marcha en<br><span class="hl">minutos por equipo.</span></h2>
+        <div class="steps">
+            <div class="step reveal d3"><div class="n">01</div><h3>Equipos de imagen</h3><p>Cualquier fabricante. Envían una copia DICOM al PACS o a una pasarela.</p></div>
+            <div class="step reveal d4"><div class="n">02</div><h3>Conector EBOX</h3><p>Minicomputador o máquina virtual en la red local, con túnel cifrado a la nube.</p></div>
+            <div class="step reveal d5"><div class="n">03</div><h3>Plataforma EBOX</h3><p>En la nube. Procesa metadatos, no imágenes: almacenamiento muy bajo.</p></div>
+            <div class="step reveal d6"><div class="n">04</div><h3>Paneles en línea</h3><p>Por centro y por red, desde cualquier navegador.</p></div>
+        </div>
+        <div class="metrio reveal d6" style="margin-top:34px;grid-template-columns:repeat(4,1fr);">
+            <div class="m"><b>1</b><span>punto de red por equipo</span></div>
+            <div class="m"><b>&lt; 15 W</b><span>consumo por dispositivo</span></div>
+            <div class="m"><b>30–60 min</b><span>de instalación</span></div>
+            <div class="m"><b>0</b><span>software en los PCs del hospital</span></div>
+        </div>
+    </div>
+</section>
+
+<!-- 14 · VIDEO -->
+<section class="slide alt vslide">
+    <div class="meta reveal d1"><span class="lbl"><img class="mk" src="assets/nexolibre-mark.svg" alt="">Demostración</span><span>14 / 15</span></div>
+    <div class="wm">14</div>
+    <div class="stage-pad" style="justify-content:center;">
+        <div class="kick reveal d2" style="text-align:center;">Video demostrativo</div>
+        <h2 class="reveal d3" style="text-align:center;margin-bottom:34px;">Véalo <span class="hl">funcionando.</span></h2>
+        <div class="reveal d4">
+            <div class="instrument">
+                <div class="top"><i></i> EBOX CONNECT · RECORRIDO DE LA PLATAFORMA</div>
+                <video id="demoVideo" controls preload="metadata" playsinline src="video.mp4"></video>
+            </div>
+            <div class="cap">Espacio o clic para reproducir · flechas para avanzar la presentación</div>
+        </div>
+    </div>
+</section>
+
+<!-- 15 · CIERRE -->
+<section class="slide close">
+    <div class="meta reveal d1"><span class="lbl"><img class="mk" src="assets/nexolibre-mark.svg" alt="">¿Empezamos?</span><span>15 / 15</span></div>
+    <div class="wm">15</div>
+    <div class="stage-pad">
+        <div class="kick reveal d2">Un piloto de evaluación, medido contra su propia línea base</div>
+        <div class="resgrid" style="margin-bottom:56px;grid-template-columns:repeat(3,1fr);max-width:1500px;">
+            <div class="r reveal d2"><b style="font-size:84px;">01</b><span><i style="font-style:normal;font-weight:700;color:var(--text)">Conexión.</i> Un punto de red por equipo y 30 a 60 minutos de instalación.</span></div>
+            <div class="r reveal d3"><b style="font-size:84px;">02</b><span><i style="font-style:normal;font-weight:700;color:var(--text)">Piloto.</i> Se miden ocupación, tiempo por estudio, desvíos de protocolo, eventos técnicos anticipados y horas de soporte remoto.</span></div>
+            <div class="r reveal d4"><b style="font-size:84px;">03</b><span><i style="font-style:normal;font-weight:700;color:var(--text)">Informe.</i> Resultados frente a la línea base y base técnica para una licitación.</span></div>
+        </div>
+        <h2 class="reveal d4">Veámoslo sobre<br><span class="hl">sus equipos.</span></h2>
+        <span class="cta reveal d6">Solicitar un demo →</span>
+    </div>
+    <div class="foot reveal d6">
+        <div class="contact"><div><b>contacto@nexolibre.com</b></div><div><b>+54 9 11 6741-0993</b></div><div>AR · CL · USA</div></div>
+        <div class="gn"><img src="assets/gruponexo-logo.svg" alt="Grupo Nexo"><span>Nexolibre es miembro de Grupo Nexo</span></div>
+    </div>
+</section>
+
+</main></div>
+
+<div class="lightbox" id="lightbox"><button class="lb-x" aria-label="Cerrar">×</button><img id="lbimg" src="" alt="Vista ampliada"></div>
+
+<script>
+class Deck{
+    constructor(){this.slides=[...document.querySelectorAll('.slide')];this.i=0;
+        this.stage=document.getElementById('deckStage');this.progress=document.getElementById('progress');
+        this.scale();addEventListener('resize',()=>this.scale());this.keys();this.touch();this.wheel();this.show(0);}
+    scale(){const f=Math.min(innerWidth/1920,innerHeight/1080);
+        this.stage.style.transform=`translate(${(innerWidth-1920*f)/2}px,${(innerHeight-1080*f)/2}px) scale(${f})`;}
+    show(n){this.i=Math.max(0,Math.min(n,this.slides.length-1));
+        this.slides.forEach((s,k)=>{const on=k===this.i;s.classList.toggle('active',on);s.classList.toggle('visible',on);});
+        this.progress.style.width=((this.i+1)/this.slides.length*100)+'%';this.count(this.slides[this.i]);}
+    go(n){if(n!==this.i&&n>=0&&n<this.slides.length)this.show(n);}
+    count(s){s.querySelectorAll('[data-count]').forEach(el=>{if(el.dataset.done)return;el.dataset.done='1';
+        const t=+el.dataset.count,pre=el.dataset.prefix||'',su=el.dataset.suffix||'',t0=performance.now(),d=1100;
+        const tick=now=>{const p=Math.min((now-t0)/d,1),e=1-Math.pow(1-p,3);el.textContent=pre+Math.round(t*e).toLocaleString('es-AR')+su;if(p<1)requestAnimationFrame(tick);};requestAnimationFrame(tick);});}
+    keys(){addEventListener('keydown',e=>{if(document.getElementById('lightbox').classList.contains('open')){if(e.key==='Escape')lbclose();return;}
+        if(e.target&&e.target.tagName==='VIDEO'&&[' ','ArrowLeft','ArrowRight'].includes(e.key))return;
+        if(['ArrowRight','ArrowDown',' ','PageDown'].includes(e.key)){e.preventDefault();this.go(this.i+1);}
+        if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();this.go(this.i-1);}
+        if(e.key==='Home')this.go(0);if(e.key==='End')this.go(this.slides.length-1);});}
+    touch(){let x=0;addEventListener('touchstart',e=>x=e.touches[0].clientX,{passive:true});
+        addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-x;if(Math.abs(dx)>60)dx<0?this.go(this.i+1):this.go(this.i-1);},{passive:true});}
+    wheel(){let l=false;addEventListener('wheel',e=>{if(l||Math.abs(e.deltaY)<24)return;l=true;e.deltaY>0?this.go(this.i+1):this.go(this.i-1);setTimeout(()=>l=false,700);},{passive:true});}
+}
+const deck=new Deck();
+const _lb=document.getElementById('lightbox'),_im=document.getElementById('lbimg');
+function lbclose(){_lb.classList.remove('open');}
+document.querySelectorAll('img.zoomable').forEach(im=>im.addEventListener('click',()=>{_im.src=im.src;_lb.classList.add('open');}));
+_lb.addEventListener('click',lbclose);
+</script>
 </body>
 </html>
